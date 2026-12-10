@@ -397,6 +397,26 @@ func (db *DB) PlaylistTracks(ctx context.Context, playlistID int64) ([]PlaylistE
 	return out, rows.Err()
 }
 
+// TrackPlaylists returns the ids of the playlists that hold trackID, each
+// once, in id order. An unknown track simply belongs to none.
+func (db *DB) TrackPlaylists(ctx context.Context, trackID int64) ([]int64, error) {
+	rows, err := db.r.QueryContext(ctx,
+		`SELECT DISTINCT playlist_id FROM playlist_tracks WHERE track_id = ? ORDER BY playlist_id`, trackID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
 func entryIDs(tx *sql.Tx, playlistID int64) ([]int64, error) {
 	rows, err := tx.Query(`SELECT id FROM playlist_tracks WHERE playlist_id = ? ORDER BY position, id`, playlistID)
 	if err != nil {

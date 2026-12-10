@@ -61,6 +61,7 @@ func (s *Server) Handler() http.Handler {
 	priv.HandleFunc("PUT "+prefix+"/tracks/{id}/analysis", s.saveAnalysis)
 	priv.HandleFunc("DELETE "+prefix+"/tracks/{id}/analysis", s.resetAnalysis)
 	priv.HandleFunc("GET "+prefix+"/tracks/{id}/similar", s.similarTracks)
+	priv.HandleFunc("GET "+prefix+"/tracks/{id}/playlists", s.trackPlaylists)
 	priv.HandleFunc("GET "+prefix+"/radio", s.radio)
 	priv.HandleFunc("GET "+prefix+"/mixes", s.mixes)
 	priv.HandleFunc("GET "+prefix+"/releases", s.newReleases)
