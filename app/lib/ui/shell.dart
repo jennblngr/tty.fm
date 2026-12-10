@@ -485,6 +485,10 @@ class _NowAside extends ConsumerWidget {
     final st = ref.watch(playbackStateProvider);
     final t = st.current;
     final fav = ref.watch(favoritesProvider.select((f) => t != null && (f.value?['tracks']?.contains(t.id) ?? false)));
+    final a = t == null ? null : ref.watch(analysisProvider(t.id)).value?.analysis;
+    final chips = t == null
+        ? const <String>[]
+        : genreChips(t.genre, a != null && a.error == null ? a.genres : const []);
     return Container(
       color: c.mantle,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -519,6 +523,14 @@ class _NowAside extends ConsumerWidget {
                         style: TextStyle(color: trackColor(context, t), fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                       Comment('${t.artist} · ${t.album}'),
+                      if (chips.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [for (final (i, name) in chips.indexed) GenreChip(name, i == 0 ? c.mauve : c.pink)],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -529,7 +541,7 @@ class _NowAside extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
-            TrackFacts(t),
+            TrackFacts(t, showGenres: false),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.only(top: 10),
@@ -624,12 +636,14 @@ class TrackArt extends StatelessWidget {
 /// analysis (tempo, key, energy…) once the recommender has analysed it.
 /// [details] adds what "[détails]" unfolds: how sure the key is, the
 /// loudness range and the analyser; [acoustic] shows the acousticness
-/// (left for the details on the phone, as in 02).
+/// (left for the details on the phone, as in 02); without [showGenres],
+/// the genres are left to the chips above the facts (the desktop aside).
 class TrackFacts extends ConsumerWidget {
-  const TrackFacts(this.t, {super.key, this.details = false, this.acoustic = true});
+  const TrackFacts(this.t, {super.key, this.details = false, this.acoustic = true, this.showGenres = true});
   final Track t;
   final bool details;
   final bool acoustic;
+  final bool showGenres;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -651,16 +665,26 @@ class TrackFacts extends ConsumerWidget {
         ],
       ),
     );
+    // "électro ▮▮▮▮": the name and its small graph, as in 02 and D2.
+    Widget genre(String name, Color color) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '${name.toLowerCase()}  '),
+          genreGraphSpan(name, color),
+        ],
+      ),
+      style: TextStyle(color: color),
+    );
     String pct(double v) => '${(v * 100).round()}%';
-    final genres = ok ? a.genres : const <(String, double)>[];
+    final genres = showGenres && ok ? a.genres : const <(String, double)>[];
     final rows = <(String, Widget)>[
       if (genres.isNotEmpty) ...[
         // No share: it is a part of the summed activations of 400 styles,
         // which reads as a confidence it is not.
-        ('genre', text(genres[0].$1.toLowerCase(), c.mauve)),
-        if (genres.length > 1) ('sous-genre', text(genres[1].$1.toLowerCase(), c.pink)),
-      ] else if (t.genre != null)
-        ('genre', text(t.genre!.toLowerCase(), c.mauve)),
+        ('genre', genre(genres[0].$1, c.mauve)),
+        if (genres.length > 1) ('sous-genre', genre(genres[1].$1, c.pink)),
+      ] else if (showGenres && t.genre != null)
+        ('genre', genre(t.genre!, c.mauve)),
       if (t.year != null) ('année', text('${t.year}')),
       if (ok && a.bpm != null)
         ('tempo', withNote('${a.bpm!.round()} bpm', c.peach, '♩ = ${(60 / a.bpm!).toStringAsFixed(2)} s')),

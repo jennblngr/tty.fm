@@ -5,6 +5,7 @@ import 'package:ttyfm/data/models.dart';
 import 'package:ttyfm/state/search.dart';
 import 'package:ttyfm/ui/shell.dart';
 import 'package:ttyfm/ui/theme.dart';
+import 'package:ttyfm/ui/widgets/tty.dart';
 
 const _track = Track(
   id: 1,
@@ -33,7 +34,7 @@ void main() {
   testWidgets('without analysis: tags and file only', (tester) async {
     await _pump(tester, null);
     await tester.pump();
-    expect(find.text('electronic'), findsOneWidget);
+    expect(find.textContaining('electronic', findRichText: true), findsOneWidget);
     expect(find.text('tempo'), findsNothing);
   });
 
@@ -66,9 +67,23 @@ void main() {
   testWidgets('genres from the analysis, without their share', (tester) async {
     await _pump(tester, const AnalysisResult(TrackAnalysis(genres: [('Électro', 0.68), ('Synthwave', 0.24)]), []));
     await tester.pump();
-    expect(find.text('électro'), findsOneWidget);
-    expect(find.text('synthwave'), findsOneWidget);
+    expect(find.textContaining('électro', findRichText: true), findsOneWidget);
+    expect(find.textContaining('synthwave', findRichText: true), findsOneWidget);
     expect(find.textContaining('68%', findRichText: true), findsNothing);
+    // Each genre is followed by its small graph, as in 02 and D2.
+    expect(find.byType(MiniGraph), findsNWidgets(2));
+  });
+
+  testWidgets('without showGenres, the genres are left to the chips', (tester) async {
+    await _pump(
+      tester,
+      const AnalysisResult(TrackAnalysis(genres: [('Électro', 0.68), ('Synthwave', 0.24)], bpm: 118), []),
+      facts: const TrackFacts(_track, showGenres: false),
+    );
+    await tester.pump();
+    expect(find.text('genre'), findsNothing);
+    expect(find.text('sous-genre'), findsNothing);
+    expect(find.text('tempo'), findsOneWidget);
   });
 
   testWidgets('a failed analysis shows nothing of it', (tester) async {
