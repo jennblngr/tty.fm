@@ -71,7 +71,7 @@ Les messages de commit suivent [Conventional Commits 1.0.0](https://www.conventi
   | `perf` | un gain de performance |
   | `style` | la mise en forme du code (format, espaces), sans changement de sens |
   | `chore` | l'entretien : dépendances, outillage, nettoyage |
-  | `docs` | la documentation seule (README, `doc/`, `design/HANDOFF.md`) |
+  | `docs` | la documentation seule (README, `doc/`) |
   | `test` | des tests ajoutés ou corrigés, sans toucher au code testé |
   | `ci` | la CI (workflows) |
   | `build` | le build et le packaging (Dockerfile, Makefile, images) |
@@ -86,7 +86,6 @@ Les messages de commit suivent [Conventional Commits 1.0.0](https://www.conventi
   | `server` | `server/` : le serveur Go |
   | `app` | `app/` : le client Flutter |
   | `recommender` | `recommender/` : le service d'analyse et de recommandation |
-  | `design` | `design/` : maquettes et `HANDOFF.md` |
   | `doc` | `doc/` |
   | `repo` | le reste, commun à tout le dépôt : `README.md`, `AGENTS.md`, `tools/`, `.github/` hors d'un service précis, `docker-compose.yml`… |
 

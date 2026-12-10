@@ -6,7 +6,7 @@
 # <footer: Closes #27, Refs: <sha>, BREAKING CHANGE: ...>
 #
 # type:  feat fix refactor chore docs test ci build perf style
-# scope (required): server app recommender design doc repo,
+# scope (required): server app recommender doc repo,
 #        several as server,app
 # description: imperative, lowercase, no period at the end
 # breaking change: ! after the scope, plus a BREAKING CHANGE: footer

@@ -62,7 +62,7 @@ Le serveur possède toutes les données ; l'app et le recommender passent par so
 
 ## État du projet
 
-Projet personnel, utilisé au quotidien sur une seule bibliothèque, avec un seul compte. Tout ce qui est listé plus haut fonctionne : bibliothèque et lecture, synchronisation entre appareils, analyse audio et recommandations. Le travail en cours porte surtout sur l'alignement de l'app avec les maquettes (`design/`). macOS et Android sont pris en charge ; Windows et iOS viendront plus tard, le code étant commun. Le détail est dans la [feuille de route](doc/roadmap.md).
+Projet personnel, utilisé au quotidien sur une seule bibliothèque, avec un seul compte. Tout ce qui est listé plus haut fonctionne : bibliothèque et lecture, synchronisation entre appareils, analyse audio et recommandations. Le travail en cours porte surtout sur l'alignement de l'app avec les [maquettes](https://claude.ai/artifact/9qH68YKt5fc4avxy16o9KK). macOS et Android sont pris en charge ; Windows et iOS viendront plus tard, le code étant commun. Le détail est dans la [feuille de route](doc/roadmap.md).
 
 ## Documentation
 
@@ -74,7 +74,6 @@ Projet personnel, utilisé au quotidien sur une seule bibliothèque, avec un seu
 | [doc/architecture.md](doc/architecture.md) | composants et flux |
 | [app/README.md](app/README.md) | client Flutter : développement, builds, releases, tests |
 | [recommender/README.md](recommender/README.md) | analyse audio, MusicBrainz, ListenBrainz |
-| [design/HANDOFF.md](design/HANDOFF.md) | écrans, tokens et règles du design |
 | [doc/roadmap.md](doc/roadmap.md) | historique, issues ouvertes, écarts avec les maquettes |
 | [doc/conventions.md](doc/conventions.md) | branches, commits, pull requests |
 
@@ -84,7 +83,6 @@ Projet personnel, utilisé au quotidien sur une seule bibliothèque, avec un seu
 server/       API REST, streaming et hub WebSocket (Go, SQLite WAL + FTS5 + sqlite-vec, ffmpeg)
 app/          client Flutter (macOS, Android)
 recommender/  analyse audio et recherche de sorties et d'artistes proches (Python, Essentia)
-design/       maquettes et handoff du design
 doc/          documentation
 tools/        scripts de déploiement, de mise à jour et de vérification des conventions
 ```
