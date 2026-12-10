@@ -735,20 +735,27 @@ class GenreChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final seed = name.codeUnits.fold<int>(7, (h, u) => (h * 31 + u) & 0x7fffffff);
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(text: '[${name.toLowerCase()} '),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-            child: MiniGraph(sparkline(seed, length: 4), color: color, fontSize: 12),
-          ),
+          genreGraphSpan(name, color),
           const TextSpan(text: ']'),
         ],
       ),
       style: TextStyle(color: color, fontSize: 12),
     );
   }
+}
+
+/// The small graph after a genre name, in the chips and in the facts
+/// ("genre  électro ▮▮▮▮"). It only decorates and is fixed by the name, so
+/// a genre keeps the same graph everywhere.
+InlineSpan genreGraphSpan(String name, Color color) {
+  final seed = name.toLowerCase().codeUnits.fold<int>(7, (h, u) => (h * 31 + u) & 0x7fffffff);
+  return WidgetSpan(
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: MiniGraph(sparkline(seed, length: 4), color: color, fontSize: 12),
+  );
 }
