@@ -43,6 +43,7 @@ Toutes les routes sauf `health` et `auth/login` exigent `Authorization: Bearer <
 | POST/PATCH/DELETE | `/api/v1/folders[/{id}]` | PATCH : `name`, `parent_id` (null = racine), `position` |
 | POST/GET/PATCH/DELETE | `/api/v1/playlists[/{id}]` | PATCH : `name`, `folder_id`, `position` |
 | GET/POST/PATCH | `/api/v1/playlists/{id}/tracks` | POST `{track_ids, at_position?}`, PATCH `{entry_id, to_position}` |
+| GET | `/api/v1/tracks/{id}/playlists` | `{items}` : les ids des playlists qui contiennent déjà le titre (pour cocher le choix « ajouter à une playlist ») |
 | DELETE | `/api/v1/playlists/{id}/tracks/{entry_id}` | |
 | POST | `/api/v1/plays` | `{plays: [{track_id, started_at (ms), listened_ms, skipped, context_kind?, context_id?}]}` |
 | GET | `/api/v1/favorites[?full=1]` | identifiants, ou listes complètes |

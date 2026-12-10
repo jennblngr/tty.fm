@@ -6,6 +6,7 @@ import '../../playback/audio_engine.dart';
 import '../../state/library.dart';
 import '../../state/playback.dart';
 import '../../state/remote.dart';
+import '../dialogs.dart';
 import '../format.dart';
 import '../icons.dart';
 import '../nav.dart';
@@ -18,8 +19,8 @@ import 'tty.dart';
 Color trackColor(BuildContext context, Track t) => Tty.of(context).accentFor(t.albumId);
 
 /// Mobile player card above the tab bar: play/pause on the left, cover and
-/// title (tap opens the full player), like, previous / next, and a thin
-/// progress line.
+/// title (tap opens the full player), like, add to a playlist, previous /
+/// next, and a thin progress line.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 
@@ -103,6 +104,13 @@ class MiniPlayer extends ConsumerWidget {
                 color: fav ? c.red : c.muted,
                 tooltip: fav ? 'Retirer des titres likés' : 'Ajouter aux titres likés',
                 onPressed: () => ref.read(favoritesProvider.notifier).toggle('tracks', track.id),
+              ),
+              SquareIconButton(
+                icon: Icons.playlist_add,
+                size: 24,
+                color: c.muted,
+                tooltip: 'Ajouter à une playlist',
+                onPressed: () => addToPlaylist(context, ref, [track]),
               ),
               SquareIconButton(icon: Icons.skip_previous, tooltip: 'Titre précédent', onPressed: pc.previous),
               SquareIconButton(icon: Icons.skip_next, tooltip: 'Titre suivant', onPressed: hasNext ? pc.next : null),
@@ -189,6 +197,8 @@ class PlayerBar extends ConsumerWidget {
                     onTap: () => ref.read(favoritesProvider.notifier).toggle('tracks', track.id),
                     child: HeartIcon(fav, size: 18),
                   ),
+                  const SizedBox(width: 12),
+                  _PlaylistButton(track),
                 ],
               ),
             ),
@@ -244,6 +254,46 @@ class PlayerBar extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "[+ playlist]" of the desktop player bar (D1, D2): grey, green while
+/// its menu is open above it.
+class _PlaylistButton extends ConsumerStatefulWidget {
+  const _PlaylistButton(this.track);
+  final Track track;
+
+  @override
+  ConsumerState<_PlaylistButton> createState() => _PlaylistButtonState();
+}
+
+class _PlaylistButtonState extends ConsumerState<_PlaylistButton> {
+  var _open = false;
+
+  Future<void> _show() async {
+    setState(() => _open = true);
+    await addToPlaylist(context, ref, [widget.track]);
+    if (mounted) setState(() => _open = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Tty.of(context);
+    return Semantics(
+      button: true,
+      label: 'Ajouter à une playlist',
+      expanded: _open,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: _show,
+        borderRadius: BorderRadius.circular(4),
+        hoverColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text('[+ playlist]', maxLines: 1, softWrap: false, style: TextStyle(color: _open ? c.green : c.muted)),
+        ),
       ),
     );
   }

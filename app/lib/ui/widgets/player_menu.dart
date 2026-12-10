@@ -152,16 +152,18 @@ class _PlayerMenuButtonState extends ConsumerState<PlayerMenuButton> {
             top: rect.bottom + 8,
             right: screenWidth - rect.right,
             width: 280,
-            child: Material(
-              type: MaterialType.transparency,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                decoration: BoxDecoration(
-                  color: c.surface,
-                  border: Border.all(color: c.border),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 12), blurRadius: 32)],
-                ),
+            // Ink (hover) is painted on the Material: it must sit above the
+            // menu's opaque background, not under it.
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: c.surface,
+                border: Border.all(color: c.border),
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 12), blurRadius: 32)],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -211,6 +211,12 @@ class LibraryRepository {
       _api.patch('/playlists/$id', {'folder_id': folderId, 'position': ?position});
   Future<void> deletePlaylist(int id) => _api.delete('/playlists/$id');
 
+  /// Ids of the playlists that already hold track [id].
+  Future<Set<int>> trackPlaylists(int id) async {
+    final j = await _api.get('/tracks/$id/playlists') as Map;
+    return {for (final v in j['items'] as List) v as int};
+  }
+
   Future<void> addToPlaylist(int id, List<int> trackIds) => _api.post('/playlists/$id/tracks', {'track_ids': trackIds});
   Future<void> moveEntry(int id, int entryId, int to) =>
       _api.patch('/playlists/$id/tracks', {'entry_id': entryId, 'to_position': to});

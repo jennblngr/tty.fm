@@ -177,6 +177,22 @@ func (s *Server) playlistTracks(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": es})
 }
 
+// trackPlaylists lists the playlists that already hold a track, so the
+// "add to playlist" picker can tick them.
+func (s *Server) trackPlaylists(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r, "id")
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	ids, err := s.DB.TrackPlaylists(r.Context(), id)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": ids})
+}
+
 func (s *Server) addPlaylistTracks(w http.ResponseWriter, r *http.Request) {
 	id, err := pathID(r, "id")
 	if err != nil {

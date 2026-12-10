@@ -266,6 +266,14 @@ func TestPlaylistsAPI(t *testing.T) {
 	// Rename only: playlist stays in its folder.
 	c.json("PATCH", "/playlists/"+itoa(pl.ID), map[string]any{"name": "Night"}, 204, nil)
 
+	var held struct {
+		Items []int64 `json:"items"`
+	}
+	c.json("GET", "/tracks/"+itoa(tracks.Items[0].ID)+"/playlists", nil, 200, &held)
+	if len(held.Items) != 1 || held.Items[0] != pl.ID {
+		t.Fatalf("track playlists: %+v", held)
+	}
+
 	var tree store.Tree
 	c.json("GET", "/playlists/tree", nil, 200, &tree)
 	if len(tree.Folders) != 2 || tree.Folders[0].Name != "Calm" || len(tree.Folders[0].Playlists) != 1 ||

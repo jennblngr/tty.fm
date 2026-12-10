@@ -416,6 +416,16 @@ func TestPlaylistTracks(t *testing.T) {
 	if got := order(); got != "ABCA" {
 		t.Fatalf("got %s", got)
 	}
+	other, _ := db.CreatePlaylist(ctx, "Other", nil)
+	if err := db.AddTracks(ctx, other, []int64{ids[0]}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.TrackPlaylists(ctx, ids[0]); err != nil || len(got) != 2 || got[0] != pl || got[1] != other {
+		t.Fatalf("playlists of A: %v %v", got, err)
+	}
+	if got, _ := db.TrackPlaylists(ctx, 9999); len(got) != 0 {
+		t.Fatalf("playlists of unknown track: %v", got)
+	}
 	if err := db.AddTracks(ctx, pl, []int64{9999}, nil); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("unknown track: got %v", err)
 	}

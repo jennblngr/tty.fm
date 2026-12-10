@@ -114,8 +114,10 @@ class AlbumScreen extends ConsumerWidget {
                                     value: () => c.addToQueue(tracks),
                                     child: const Text('Ajouter à la file'),
                                   ),
-                                  PopupMenuItem(
-                                    value: () => addToPlaylist(context, ref, tracks),
+                                  PlaylistMenuItem(
+                                    host: context,
+                                    widgetRef: ref,
+                                    tracks: tracks,
                                     child: const Text('Ajouter à une playlist…'),
                                   ),
                                 ],
