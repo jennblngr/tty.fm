@@ -1,4 +1,4 @@
-// Icons drawn on the mockups (design/mockups), as SVG. Paths fill with
+// Icons drawn on the mockups, as SVG. Paths fill with
 // currentColor: [SquareIconButton] tints them.
 
 /// Gear of the home header (settings).

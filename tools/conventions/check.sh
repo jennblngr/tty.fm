@@ -14,7 +14,7 @@ set -u
 TYPES='feat|fix|refactor|chore|docs|test|ci|build|perf|style'
 # A branch is named after the type of its change: feat/..., fix/..., revert/...
 PREFIXES="$TYPES|revert"
-SCOPES='server|app|recommender|design|doc|repo'
+SCOPES='server|app|recommender|doc|repo'
 MAX_HEADER=72
 
 errors=0

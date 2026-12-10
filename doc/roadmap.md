@@ -1,6 +1,6 @@
 # Feuille de route
 
-État au 23 novembre 2026. Ce fichier rassemble trois choses : les grandes étapes du projet, les issues GitHub ouvertes et les écarts entre les maquettes (`design/mockups/`, résumées dans `design/HANDOFF.md`) et l'app. Les issues restent la source de vérité pour le détail : ce fichier sert de sommaire. À mettre à jour quand une issue est créée, fermée, ou qu'une étape avance.
+État au 23 novembre 2026. Ce fichier rassemble trois choses : les grandes étapes du projet, les issues GitHub ouvertes et les écarts entre les [maquettes](https://claude.ai/artifact/9qH68YKt5fc4avxy16o9KK) et l'app. Les issues restent la source de vérité pour le détail : ce fichier sert de sommaire. À mettre à jour quand une issue est créée, fermée, ou qu'une étape avance.
 
 ## 1. Historique
 
@@ -59,7 +59,7 @@ Par écran. « → #n » renvoie à l'issue qui couvre l'écart ; les lignes **s
 - Mix du jour : faits (`✦ tes mix du jour // générés selon tes écoutes`, tuiles 140 px `mix_01`… défilant de côté, `// synth-pop · calme · nova, kael…` dessous, un appui lance le mix). Calcul côté serveur chaque nuit (`daily_mixes`, `GET /mixes`). Pas encore : une page pour voir un mix avant de le lancer. Tuile `radar` (« // 30 découvertes, chaque lundi ») : laissée de côté le 9 nov., aucun document ne dit ce qu'elle contient (les découvertes ListenBrainz ne sont pas dans la biblio, donc rien à lire) ; question à poser au design → #14.
 - Nouvelles sorties : faites (4 au plus, vignette générée faute de pochette, `[✓]` vert quand la biblio a l'album ; un appui ouvre l'album, sinon l'artiste). `[tout]` ouvre la liste complète (`ls ~/sorties`, `GET /releases`), aussi en desktop où la maquette montre un compteur `[2]`. `[+]` sur une sortie absente de la biblio ouvre sa page MusicBrainz (décidé le 9 nov. ; `url_launcher`).
 - Radios d'artistes : faites (`◉ radios d'artistes`, pochettes rondes de 104 px défilant de côté, nom dessous ; un appui lance la radio de l'artiste). Les artistes likés d'abord, puis les plus écoutés des 28 derniers jours, 8 au plus (`artist_radios` dans `GET /home`).
-- Panneau « à suivre » de D1 : case carrée 24 px ou non, décision ouverte (HANDOFF §8), pas prioritaire (le desktop passe après le mobile) → #14.
+- Panneau « à suivre » de D1 : case carrée 24 px ou non, décision ouverte, pas prioritaire (le desktop passe après le mobile) → #14.
 
 ### Lecteur (02, 02b, D2)
 
@@ -67,7 +67,7 @@ Par écran. « → #n » renvoie à l'issue qui couvre l'écart ; les lignes **s
 - Menu `[···]` : fait (02b, D2), avec aller à l'album / à l'artiste (⌥A / ⌥R), lire sur…, relancer l'analyse, archiver et lancer la radio. Manquent égaliseur, infos du fichier, modifier les tags et retirer de la bibliothèque → #15.
 - Bloc `$ analyse --piste` : fait, avec genre et sous-genre (sans les % de la maquette : ce sont des parts de la somme des activations des 400 styles, qui se lisent à tort comme une confiance), ambiance et acoustique (modèles ML) et le lien `[détails]`. La maquette ne dit pas ce qu'il ouvre : il déplie la confiance de la tonalité, la dynamique (LU), l'analyseur et sa date, et sur téléphone l'acoustique, absente de 02 mais présente dans D2. Chips de genre sous le titre : faites. D'abord le genre du tag du fichier (mauve), puis le style entendu par l'analyse (rose, ex. « synthwave »), puis le bpm ; sans tag, le genre et le style calculés. Le mini-graphe ne fait que décorer. Choix fait après comparaison sur la bibliothèque : le genre du modèle diffère souvent du tag sans être faux (Discogs range la pop sous des styles électro ou rock), et aucune autre façon d'agréger les 400 styles ne fait mieux partout. L'ambiance vient de cinq classifieurs (joyeux, mélancolique, calme, agressif, festif) : « nocturne » de la maquette n'existe pas parmi les modèles d'Essentia.
 - Fermer en glissant vers le bas → #6.
-- **Sans issue** : le panneau `⚙ son` du lecteur propose un minuteur de veille et le choix de la qualité (`now_playing.dart`). Le design les exclut (HANDOFF §5 : « pas de minuteur de veille », « pas de réglage de qualité dans le lecteur »). Retirer, ou garder et mettre à jour le design.
+- **Sans issue** : le panneau `⚙ son` du lecteur propose un minuteur de veille et le choix de la qualité (`now_playing.dart`). Le design les exclut (« pas de minuteur de veille », « pas de réglage de qualité dans le lecteur »). Retirer, ou garder et mettre à jour le design.
 
 ### Bibliothèque et playlists (03, 03b, D3, D3b)
 
@@ -76,7 +76,7 @@ Par écran. « → #n » renvoie à l'issue qui couvre l'écart ; les lignes **s
 - **Sans issue** (vue d'ensemble 03 / D3) :
   - rangées de filtres `type:` (tout, playlists, albums, artistes, titres) et `bpm:` sur la vue d'ensemble ; l'app bascule les vues avec des liens `[…]`. Le bpm de chaque titre existe depuis l'analyse audio : reste le filtre lui-même ;
   - jauge « stockage hors-ligne `1.1 / 4 Go` » en bas de page ;
-  - écran `bibliothèque › [archivés]`, pas encore dessiné (HANDOFF §8) → #15.
+  - écran `bibliothèque › [archivés]`, pas encore dessiné → #15.
   - « archiver » existe (menus `···` des titres et `[···]` du lecteur, toast « annuler » 5 s), mais pas au sens de la spec : le titre reste visible, grisé et barré, dans son album, ses playlists et la recherche, et n'est simplement plus jamais mis en file (table `hidden_tracks`, `GET/PUT/DELETE /hidden`). Le réglage « masquer les titres archivés » (`[off] [on]`, local à l'appareil) les retire des albums et retire de la biblio et des fiches artiste les albums entièrement archivés ; ils restent dans `titres`, les playlists, l'accueil et la recherche. La spec le retire de la biblio, des recos et de la recherche. À accorder avec #15.
 
 ### Recherche (04, 04b, D4, D4b)
@@ -109,8 +109,6 @@ Par écran. « → #n » renvoie à l'issue qui couvre l'écart ; les lignes **s
 - Boutons-icônes carrés 40×40 / 36×36, icônes pleines → #23 (le widget `SquareIconButton` existe ; l'appliquer partout).
 
 ## 4. Questions ouvertes du design
-
-Reprises de `design/HANDOFF.md` §8 :
 
 - État « aucun résultat » de la recherche (#18).
 - Case carrée 24 px dans le panneau « à suivre » de D1 (#14).
