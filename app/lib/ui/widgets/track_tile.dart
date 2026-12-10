@@ -142,7 +142,12 @@ class TrackMenuButton extends ConsumerWidget {
           }),
           item(Icons.radio_outlined, 'Lancer la radio', () => launchRadio(context, ref, track)),
         ],
-        item(Icons.playlist_add, 'Ajouter à une playlist…', () => addToPlaylist(context, ref, [track])),
+        PlaylistMenuItem(
+          host: context,
+          widgetRef: ref,
+          tracks: [track],
+          child: const ListTile(leading: Icon(Icons.playlist_add), title: Text('Ajouter à une playlist…'), dense: true),
+        ),
         item(
           fav ? Icons.favorite : Icons.favorite_border,
           fav ? 'Retirer des favoris' : 'Ajouter aux favoris',

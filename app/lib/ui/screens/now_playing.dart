@@ -284,19 +284,23 @@ class _ActionButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = Tty.of(context);
     final phone = Platform.isAndroid || Platform.isIOS;
-    Widget button(String label, Color color, VoidCallback onTap) => Expanded(
+    // onTap gets the button's own context: the desktop playlist menu opens
+    // next to it.
+    Widget button(String label, Color color, void Function(BuildContext) onTap) => Expanded(
       child: Material(
         color: c.surface,
         borderRadius: BorderRadius.circular(6),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(6),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: color),
+        child: Builder(
+          builder: (button) => InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => onTap(button),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: color),
+              ),
             ),
           ),
         ),
@@ -304,9 +308,9 @@ class _ActionButtons extends ConsumerWidget {
     );
     return Row(
       children: [
-        button(phone ? '⌁ ce tél.' : '⌁ cet ordi', c.green, () => showDevicesSheet(context)),
+        button(phone ? '⌁ ce tél.' : '⌁ cet ordi', c.green, (_) => showDevicesSheet(context)),
         const SizedBox(width: 8),
-        button('+ playlist', c.text, () => addToPlaylist(context, ref, [track])),
+        button('+ playlist', c.text, (button) => addToPlaylist(button, ref, [track])),
       ],
     );
   }

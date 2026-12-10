@@ -197,6 +197,8 @@ class PlayerBar extends ConsumerWidget {
                     onTap: () => ref.read(favoritesProvider.notifier).toggle('tracks', track.id),
                     child: HeartIcon(fav, size: 18),
                   ),
+                  const SizedBox(width: 12),
+                  _PlaylistButton(track),
                 ],
               ),
             ),
@@ -252,6 +254,46 @@ class PlayerBar extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "[+ playlist]" of the desktop player bar (D1, D2): grey, green while
+/// its menu is open above it.
+class _PlaylistButton extends ConsumerStatefulWidget {
+  const _PlaylistButton(this.track);
+  final Track track;
+
+  @override
+  ConsumerState<_PlaylistButton> createState() => _PlaylistButtonState();
+}
+
+class _PlaylistButtonState extends ConsumerState<_PlaylistButton> {
+  var _open = false;
+
+  Future<void> _show() async {
+    setState(() => _open = true);
+    await addToPlaylist(context, ref, [widget.track]);
+    if (mounted) setState(() => _open = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Tty.of(context);
+    return Semantics(
+      button: true,
+      label: 'Ajouter à une playlist',
+      expanded: _open,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: _show,
+        borderRadius: BorderRadius.circular(4),
+        hoverColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text('[+ playlist]', maxLines: 1, softWrap: false, style: TextStyle(color: _open ? c.green : c.muted)),
+        ),
       ),
     );
   }
