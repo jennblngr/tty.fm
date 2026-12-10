@@ -214,6 +214,7 @@ final liveSyncProvider = Provider<void>((ref) {
         ref.invalidate(notificationsProvider);
       case 'playlists':
         ref.invalidate(playlistTreeProvider);
+        ref.invalidate(trackPlaylistsProvider);
         ref.invalidate(playlistTracksProvider);
       case 'favorites':
         ref.invalidate(favoritesProvider);

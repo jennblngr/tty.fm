@@ -35,6 +35,12 @@ final releasesProvider = StreamProvider.autoDispose<List<NewRelease>>((ref) => _
 /// "● artistes suivis" (biblio): the liked artists.
 final followsProvider = StreamProvider<List<FollowedArtist>>((ref) => _repo(ref).follows());
 
+/// Ids of the playlists that already hold a track (ticks in the "add to
+/// playlist" panel).
+final trackPlaylistsProvider = FutureProvider.autoDispose.family<Set<int>, int>(
+  (ref, id) => _repo(ref).trackPlaylists(id),
+);
+
 final playlistTracksProvider = StreamProvider.autoDispose.family<List<PlaylistEntry>, int>(
   (ref, id) => _repo(ref).playlistTracks(id),
 );
@@ -142,6 +148,7 @@ class PlaylistActions {
 
   void _refresh([int? playlistId]) {
     _ref.invalidate(playlistTreeProvider);
+    _ref.invalidate(trackPlaylistsProvider);
     if (playlistId != null) _ref.invalidate(playlistTracksProvider(playlistId));
   }
 

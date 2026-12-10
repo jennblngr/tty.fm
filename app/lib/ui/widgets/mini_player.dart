@@ -6,6 +6,7 @@ import '../../playback/audio_engine.dart';
 import '../../state/library.dart';
 import '../../state/playback.dart';
 import '../../state/remote.dart';
+import '../dialogs.dart';
 import '../format.dart';
 import '../icons.dart';
 import '../nav.dart';
@@ -18,8 +19,8 @@ import 'tty.dart';
 Color trackColor(BuildContext context, Track t) => Tty.of(context).accentFor(t.albumId);
 
 /// Mobile player card above the tab bar: play/pause on the left, cover and
-/// title (tap opens the full player), like, previous / next, and a thin
-/// progress line.
+/// title (tap opens the full player), like, add to a playlist, previous /
+/// next, and a thin progress line.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 
@@ -103,6 +104,13 @@ class MiniPlayer extends ConsumerWidget {
                 color: fav ? c.red : c.muted,
                 tooltip: fav ? 'Retirer des titres likés' : 'Ajouter aux titres likés',
                 onPressed: () => ref.read(favoritesProvider.notifier).toggle('tracks', track.id),
+              ),
+              SquareIconButton(
+                icon: Icons.playlist_add,
+                size: 24,
+                color: c.muted,
+                tooltip: 'Ajouter à une playlist',
+                onPressed: () => addToPlaylist(context, ref, [track]),
               ),
               SquareIconButton(icon: Icons.skip_previous, tooltip: 'Titre précédent', onPressed: pc.previous),
               SquareIconButton(icon: Icons.skip_next, tooltip: 'Titre suivant', onPressed: hasNext ? pc.next : null),
