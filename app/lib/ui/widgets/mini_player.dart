@@ -65,7 +65,7 @@ class MiniPlayer extends ConsumerWidget {
                   label: 'Ouvrir le lecteur',
                   child: InkWell(
                     borderRadius: BorderRadius.circular(4),
-                    onTap: () => openNowPlaying(context),
+                    onTap: () => toggleNowPlaying(context),
                     child: Row(
                       children: [
                         Hero(
@@ -169,7 +169,7 @@ class PlayerBar extends ConsumerWidget {
           Expanded(
             flex: 2,
             child: InkWell(
-              onTap: () => openNowPlaying(context),
+              onTap: () => toggleNowPlaying(context),
               child: Row(
                 children: [
                   Hero(
