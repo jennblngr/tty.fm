@@ -14,10 +14,11 @@
 html,body{overflow-x:hidden}
 body{margin:0;background:#1E1E2E}
 a{color:#A6E3A1;text-decoration:none}a:hover{color:#C8F0C4}
-button{font:inherit}
+button,input{font:inherit}
+input::placeholder{color:#9091AB}
 </style>
 </helmet>
-<div style="width: 390px; height: 1400px; box-sizing: border-box; overflow-x: clip; background: #1E1E2E; color: #E2E2EE; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; padding-top: 48px">
+<div style="position: relative; width: 390px; height: 1400px; box-sizing: border-box; overflow-x: clip; background: #1E1E2E; color: #E2E2EE; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; padding-top: 48px">
 
   <div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 24px">
 
@@ -130,6 +131,9 @@ button{font:inherit}
       <button aria-label="Retirer des titres likés" style="background: none; border: 0; color: #F38BA8; width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6.1.2.4.2.5 0 .8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.8 4.3 7.3C18.5 16.4 12 21 12 21z"></path></svg>
       </button>
+      <button onClick="{{togglePl}}" aria-label="Ajouter à une playlist" aria-expanded="{{plOpen}}" style="background: none; border: 0; color: {{plColor}}; width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h12M3 12h12M3 18h7M18 13v8M14 17h8"></path></svg>
+      </button>
       <button aria-label="Titre précédent" style="background: none; border: 0; color: #E2E2EE; width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 5.2v13.6a.8.8 0 0 1-1.25.66L9 13a1.2 1.2 0 0 1 0-2l9.25-6.46a.8.8 0 0 1 1.25.66z"></path><rect x="4.5" y="5" width="3" height="14" rx="1"></rect></svg>
       </button>
@@ -146,17 +150,63 @@ button{font:inherit}
     <a href="Bibliotheque.dc.html" style="text-align: center; padding: 12px 0; color: #9091AB">biblio</a>
     <a href="Profil.dc.html" style="text-align: center; padding: 12px 0; color: #9091AB">stats</a>
   </nav>
+  <sc-if value="{{plOpen}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{closePl}}" aria-label="Fermer le menu" style="position: absolute; inset: 0; z-index: 40; border: 0; padding: 0; background: rgba(17, 17, 27, 0.72); cursor: pointer"></button>
+    <div role="menu" aria-label="Ajouter à une playlist" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 41; background: #2A2A3C; border-radius: 16px 16px 0 0; padding: 8px 16px 32px; display: flex; flex-direction: column">
+      <span style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #45475A; margin-bottom: 12px"></span>
+      <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #34344A">
+        <img src="../covers/basse-ville.svg" alt="" width="40" height="40" style="width: 40px; height: 40px; flex: none; border-radius: 4px; object-fit: cover">
+        <span style="display: flex; flex-direction: column"><span style="font-weight: 700"><span style="color: #A6E3A1">$</span> ajouter à une playlist</span><span style="color: #9091AB">// néons · nova kid</span></span>
+      </div>
+      <div style="padding: 12px 0 4px">
+        <div style="display: flex; align-items: center; gap: 8px; background: #1E1E2E; border-radius: 6px; padding: 0 12px">
+          <span aria-hidden="true" style="color: #A6E3A1">&gt;</span>
+          <input type="search" aria-label="Chercher une playlist" placeholder="chercher une playlist…" value="{{plQuery}}" onChange="{{plSearch}}" style="flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #E2E2EE; padding: 12px 0">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; padding: 4px 0; border-bottom: 1px solid #34344A">
+        <sc-for list="{{plList}}" as="p" hint-placeholder-count="5">
+          <button role="menuitem" onClick="{{p.pick}}" style="display: flex; justify-content: space-between; gap: 8px; width: 100%; background: none; border: 0; padding: 12px 0; text-align: left; cursor: pointer; color: {{p.color}}"><span>{{p.label}}</span><span style="color: #9091AB">{{p.note}}</span></button>
+        </sc-for>
+        <sc-if value="{{plEmpty}}" hint-placeholder-val="{{ false }}">
+          <span style="padding: 12px 0; color: #9091AB">// aucune playlist trouvée</span>
+        </sc-if>
+      </div>
+      <button role="menuitem" onClick="{{closePl}}" style="width: 100%; background: none; border: 0; padding: 12px 0 0; text-align: left; cursor: pointer; color: #A6E3A1">+ nouvelle playlist</button>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"lectureSur":{"editor":"enum","options":["ce téléphone","macbook de sam"],"default":"macbook de sam"},"$preview":{"width":390,"height":1400}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { here: false };
+    this.state = { here: false, pl: false, plQuery: '' };
+  }
+  plItems(s) {
+    const all = [
+      { label: '♥ titres likés', color: '#F38BA8', note: '✓' },
+      { label: '▸ nuits blanches', color: '#89B4FA', note: '✓' },
+      { label: '▸ road trip 2026', color: '#FAB387', note: '' },
+      { label: '▸ salle de sport', color: '#A6E3A1', note: '' },
+      { label: '▸ lo-fi pour coder', color: '#94E2D5', note: '' }
+    ];
+    const q = (s.plQuery || '').trim().toLowerCase();
+    return q ? all.filter((p) => p.label.toLowerCase().includes(q)) : all;
   }
   renderVals() {
+    const s = this.state;
     const device = this.props.lectureSur ?? 'macbook de sam';
+    const items = this.plItems(s);
     return {
+      plOpen: s.pl,
+      plColor: s.pl ? '#A6E3A1' : '#9091AB',
+      plQuery: s.plQuery,
+      togglePl: () => this.setState({ pl: !s.pl, plQuery: '' }),
+      closePl: () => this.setState({ pl: false, plQuery: '' }),
+      plSearch: (e) => this.setState({ plQuery: e.target.value }),
+      plEmpty: !items.length,
+      plList: items.map((p) => ({ ...p, pick: () => this.setState({ pl: false, plQuery: '' }) })),
       remote: device !== 'ce téléphone' && !this.state.here,
       device: device,
       playHere: () => this.setState({ here: true })
