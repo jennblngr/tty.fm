@@ -16,6 +16,7 @@ import 'screens/favorites.dart';
 import 'screens/home.dart';
 import 'screens/library.dart';
 import 'screens/notifications.dart';
+import 'screens/now_playing.dart';
 import 'screens/playlist.dart';
 import 'screens/playlists.dart';
 import 'screens/search.dart';
@@ -135,7 +136,9 @@ class _AppShellState extends State<AppShell> {
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
           final nav = _keys[_index].currentState;
-          if (nav != null && nav.canPop()) {
+          if (desktop && desktopNowPlaying.value) {
+            desktopNowPlaying.value = false;
+          } else if (nav != null && nav.canPop()) {
             nav.pop();
           } else if (_backHandlers[_index]?.call() ?? false) {
             // The tab's root page used it (a search cleared).
@@ -148,19 +151,29 @@ class _AppShellState extends State<AppShell> {
               ? Column(
                   children: [
                     Expanded(
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 240,
-                            child: _Sidebar(index: _index, onSelect: _select, onOpen: _open),
-                          ),
-                          VerticalDivider(width: 1, color: c.border),
-                          Expanded(child: body),
-                          if (width >= asideWidth) ...[
-                            VerticalDivider(width: 1, color: c.border),
-                            const SizedBox(width: 300, child: _NowAside()),
+                      // The full player slides up from behind the bar.
+                      child: ClipRect(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 240,
+                                    child: _Sidebar(index: _index, onSelect: _select, onOpen: _open),
+                                  ),
+                                  VerticalDivider(width: 1, color: c.border),
+                                  Expanded(child: body),
+                                  if (width >= asideWidth) ...[
+                                    VerticalDivider(width: 1, color: c.border),
+                                    const SizedBox(width: 300, child: _NowAside()),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const Positioned.fill(child: _NowPlayingLayer()),
                           ],
-                        ],
+                        ),
                       ),
                     ),
                     const PlayerBar(),
@@ -178,6 +191,63 @@ class _AppShellState extends State<AppShell> {
           bottomNavigationBar: desktop ? null : _TabBar(index: _index, onSelect: _select),
         ),
       ),
+    );
+  }
+}
+
+/// The desktop full player: slides up over the sidebar and the tab, from
+/// behind the player bar, while [desktopNowPlaying] is on (shown at once
+/// with reduced motion). The content under it keeps its state.
+class _NowPlayingLayer extends StatefulWidget {
+  const _NowPlayingLayer();
+
+  @override
+  State<_NowPlayingLayer> createState() => _NowPlayingLayerState();
+}
+
+class _NowPlayingLayerState extends State<_NowPlayingLayer> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+    reverseDuration: const Duration(milliseconds: 220),
+    value: desktopNowPlaying.value ? 1 : 0,
+  );
+  late final _slide = Tween(
+    begin: const Offset(0, 1),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic));
+
+  @override
+  void initState() {
+    super.initState();
+    desktopNowPlaying.addListener(_changed);
+    _controller.addStatusListener((_) => setState(() {}));
+  }
+
+  void _changed() {
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.value = desktopNowPlaying.value ? 1 : 0;
+    } else if (desktopNowPlaying.value) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    desktopNowPlaying.removeListener(_changed);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_controller.isDismissed) return const SizedBox.shrink();
+    return SlideTransition(
+      position: _slide,
+      // Its cover would share the hero tag of the bar's, in the same route.
+      child: const HeroMode(enabled: false, child: NowPlayingScreen(embedded: true)),
     );
   }
 }

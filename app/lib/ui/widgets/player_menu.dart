@@ -56,7 +56,7 @@ class PlayerMenuShortcuts extends StatelessWidget {
 /// Closes the player, then opens a library page from where it was.
 void _leave(BuildContext screen, void Function(BuildContext) open) {
   final nav = Navigator.of(screen);
-  nav.pop();
+  closeNowPlaying(screen);
   open(nav.context);
 }
 

@@ -26,13 +26,16 @@ import '../widgets/tty.dart';
 import 'devices.dart';
 
 /// "$ lecteur": art, track, lyrics, file facts, queue and sound settings.
-/// Desktop: two columns plus the queue on the right and the player bar.
+/// Desktop: two columns plus the queue on the right, above the player bar.
 /// Phone: one scrolling column with the transport under the art.
 class NowPlayingScreen extends ConsumerWidget {
-  const NowPlayingScreen({super.key, this.showLyrics = false});
+  const NowPlayingScreen({super.key, this.showLyrics = false, this.embedded = false});
 
   /// Opened from a "[paroles]" link: lyrics come first on phones.
   final bool showLyrics;
+
+  /// Shown by the desktop shell above its own player bar, so without one.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +44,12 @@ class NowPlayingScreen extends ConsumerWidget {
     final c = Tty.of(context);
     if (track == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          actions: [
+            if (embedded) TtyLink('réduire', onTap: () => closeNowPlaying(context)),
+            const SizedBox(width: 16),
+          ],
+        ),
         body: const Center(child: Comment('rien en lecture')),
       );
     }
@@ -50,7 +58,7 @@ class NowPlayingScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        if (!wide) TtyLink('fermer', onTap: () => Navigator.pop(context)),
+        if (!wide) TtyLink('fermer', onTap: () => closeNowPlaying(context)),
         if (!wide) const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -73,7 +81,7 @@ class NowPlayingScreen extends ConsumerWidget {
           ),
         ),
         PlayerMenuButton(track),
-        if (wide) ...[const SizedBox(width: 16), TtyLink('réduire', onTap: () => Navigator.pop(context))],
+        if (wide) ...[const SizedBox(width: 16), TtyLink('réduire', onTap: () => closeNowPlaying(context))],
       ],
     );
 
@@ -121,7 +129,7 @@ class NowPlayingScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const PlayerBar(),
+              if (!embedded) const PlayerBar(),
             ],
           ),
         ),
@@ -226,7 +234,7 @@ class _TrackBlock extends ConsumerWidget {
                         ),
                         InkWell(
                           onTap: () {
-                            Navigator.pop(context);
+                            closeNowPlaying(context);
                             openArtist(context, track.artistId);
                           },
                           child: Comment(
@@ -248,7 +256,7 @@ class _TrackBlock extends ConsumerWidget {
                               Text('${track.bpm!.round()} bpm', style: TextStyle(color: c.peach, fontSize: 12)),
                             InkWell(
                               onTap: () {
-                                Navigator.pop(context);
+                                closeNowPlaying(context);
                                 openAlbum(context, track.albumId);
                               },
                               child: Text('[album]', style: TextStyle(color: c.muted, fontSize: 12)),
