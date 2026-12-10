@@ -28,10 +28,26 @@ void openFolder(BuildContext context, int id) =>
 void openReleases(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReleasesScreen()));
 
-void openNowPlaying(BuildContext context, {bool lyrics = false}) => Navigator.of(
-  context,
-  rootNavigator: true,
-).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => NowPlayingScreen(showLyrics: lyrics)));
+/// The full player while it is open: it is opened once, never stacked.
+Route<void>? _nowPlaying;
+
+void openNowPlaying(BuildContext context, {bool lyrics = false}) {
+  if (_nowPlaying?.isActive ?? false) return;
+  final route = MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => NowPlayingScreen(showLyrics: lyrics));
+  _nowPlaying = route;
+  Navigator.of(context, rootNavigator: true).push(route).whenComplete(() {
+    if (identical(_nowPlaying, route)) _nowPlaying = null;
+  });
+}
+
+/// The cover of the player bar: opens the full player, or closes it when
+/// it is already open (the bar stays visible under it on desktop).
+void toggleNowPlaying(BuildContext context) {
+  final route = _nowPlaying;
+  if (route == null || !route.isActive) return openNowPlaying(context);
+  final navigator = route.navigator!;
+  route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+}
 
 void openSettings(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
