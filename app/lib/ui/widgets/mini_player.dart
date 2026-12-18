@@ -208,36 +208,3 @@ class _SeekRowState extends ConsumerState<SeekRow> {
     );
   }
 }
-
-/// "vol [██████░░]": tap or drag along it to set the volume.
-class VolumeMeter extends StatelessWidget {
-  const VolumeMeter({super.key, required this.value, required this.onChanged, this.cells = 8});
-  final double value;
-  final ValueChanged<double> onChanged;
-  final int cells;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Tty.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('vol ', style: TextStyle(color: c.muted)),
-        LayoutBuilder(
-          builder: (context, _) {
-            void set(Offset local, Size size) => onChanged((local.dx / size.width).clamp(0.0, 1.0));
-            return Tooltip(
-              message: 'Volume ${(value * 100).round()} %',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (d) => set(d.localPosition, (context.findRenderObject()! as RenderBox).size),
-                onHorizontalDragUpdate: (d) => set(d.localPosition, (context.findRenderObject()! as RenderBox).size),
-                child: TtyMeter(value, cells: cells),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}

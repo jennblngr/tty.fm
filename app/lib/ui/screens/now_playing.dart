@@ -137,16 +137,76 @@ class PlayerColumn extends StatelessWidget {
   }
 }
 
-/// "vol [██████░░]" of the desktop panel (phones have their own buttons).
+/// "vol [▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▯▯▯▯▯] 75%" of the desktop panel (D1): 20 cells
+/// across the whole width, the value on the right. Click or drag along the
+/// cells to set it. Phones have their own buttons.
 class _VolumeLine extends ConsumerWidget {
   const _VolumeLine();
 
+  static const _cells = 20;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final volume = ref.watch(playbackStateProvider.select((s) => s.volume));
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: VolumeMeter(value: volume, onChanged: ref.read(playbackControllerProvider).setVolume),
+    final c = Tty.of(context);
+    final volume = ref.watch(playbackStateProvider.select((s) => s.volume)).clamp(0.0, 1.0);
+    final pc = ref.read(playbackControllerProvider);
+    final on = (volume * _cells).round();
+    final pct = (volume * 100).round();
+    final height = MediaQuery.textScalerOf(context).scale(12) * 0.75;
+    return DefaultTextStyle.merge(
+      style: TextStyle(color: c.muted, fontSize: 12),
+      child: Row(
+        children: [
+          const Text('vol ['),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              slider: true,
+              label: 'Volume',
+              value: '$pct %',
+              increasedValue: '${(pct + 5).clamp(0, 100)} %',
+              decreasedValue: '${(pct - 5).clamp(0, 100)} %',
+              onIncrease: () => pc.setVolume((volume + 0.05).clamp(0.0, 1.0)),
+              onDecrease: () => pc.setVolume((volume - 0.05).clamp(0.0, 1.0)),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  void set(Offset local) => pc.setVolume((local.dx / box.maxWidth).clamp(0.0, 1.0));
+                  return MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (d) => set(d.localPosition),
+                      onHorizontalDragUpdate: (d) => set(d.localPosition),
+                      child: Padding(
+                        // A taller target than the cells alone.
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: SizedBox(
+                          height: height,
+                          child: Row(
+                            // Empty boxes take the least height they may.
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < _cells; i++) ...[
+                                if (i > 0) const SizedBox(width: 2),
+                                Expanded(child: ColoredBox(color: i < on ? c.green : c.empty)),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Text(']'),
+          const SizedBox(width: 6),
+          // Monospace: "100%" is as wide as " 75%", the value stays put.
+          Text('$pct%'.padLeft(4)),
+        ],
+      ),
     );
   }
 }
