@@ -63,7 +63,11 @@ class NotificationsScreen extends ConsumerWidget {
                     baseline: TextBaseline.alphabetic,
                     child: InkWell(
                       onTap: () => openSettings(context),
-                      child: Text('\$ réglages', style: TextStyle(color: c.green)),
+                      child: Text(
+                        '\$ réglages',
+                        style: TextStyle(color: c.green),
+                        textScaler: TextScaler.noScaling,
+                      ),
                     ),
                   ),
                 ],

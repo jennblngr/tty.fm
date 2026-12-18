@@ -487,7 +487,13 @@ class _FileFactsState extends ConsumerState<_FileFacts> {
                     ref.read(playbackControllerProvider).playNext([next]);
                     toast(context, 'Lira ensuite');
                   },
-                  child: Text(next.title.toLowerCase(), style: TextStyle(color: c.text)),
+                  // Already scaled with the line: a widget span's text would be
+                  // scaled twice.
+                  child: Text(
+                    next.title.toLowerCase(),
+                    style: TextStyle(color: c.text),
+                    textScaler: TextScaler.noScaling,
+                  ),
                 ),
               ),
               TextSpan(text: ' (${[if (next.bpm != null) '${next.bpm!.round()} bpm', ?next.camelot].join(', ')})'),
