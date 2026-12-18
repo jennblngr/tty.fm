@@ -135,44 +135,35 @@ class _ThinProgress extends ConsumerWidget {
   }
 }
 
-/// The round green play/pause button.
-class _PlayPill extends StatelessWidget {
-  const _PlayPill({required this.playing, required this.onTap, this.size = 40});
+/// The round green play/pause button of the player. [tooltip]: its
+/// "Pause" / "Lecture" bubble (the label is there for screen readers
+/// either way).
+class PlayPill extends StatelessWidget {
+  const PlayPill({super.key, required this.playing, required this.onTap, this.size = 56, this.tooltip = true});
   final bool playing;
   final VoidCallback onTap;
   final double size;
+  final bool tooltip;
 
   @override
   Widget build(BuildContext context) {
     final c = Tty.of(context);
-    return Tooltip(
-      message: playing ? 'Pause' : 'Lecture',
-      child: Material(
-        color: c.green,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(playing ? Icons.pause : Icons.play_arrow, color: c.base, size: size * 0.5),
-          ),
+    final label = playing ? 'Pause' : 'Lecture';
+    final button = Material(
+      color: c.green,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(playing ? Icons.pause : Icons.play_arrow, color: c.base, size: size * 0.5),
         ),
       ),
     );
+    return tooltip ? Tooltip(message: label, child: button) : Semantics(label: label, button: true, child: button);
   }
-}
-
-/// Big variant of the play button for the full player.
-class PlayPill extends StatelessWidget {
-  const PlayPill({super.key, required this.playing, required this.onTap, this.size = 56});
-  final bool playing;
-  final VoidCallback onTap;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => _PlayPill(playing: playing, onTap: onTap, size: size);
 }
 
 /// "1:46 ━━━━━━──── 3:41" with a draggable bar.

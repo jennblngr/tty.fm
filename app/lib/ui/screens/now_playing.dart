@@ -343,7 +343,7 @@ class _ActionButtons extends ConsumerWidget {
 }
 
 /// Transport: shuffle, previous, play, next, repeat. On desktop at the
-/// [controlScale] of the phone's sizes.
+/// [controlScale] of the phone's sizes, and without the tooltips on hover.
 class _Transport extends ConsumerWidget {
   const _Transport();
 
@@ -352,37 +352,30 @@ class _Transport extends ConsumerWidget {
     final c = Tty.of(context);
     final st = ref.watch(playbackStateProvider);
     final pc = ref.read(playbackControllerProvider);
+    final desktop = MediaQuery.sizeOf(context).width >= desktopWidth;
     final k = controlScale(context);
+    Widget button(String label, IconData icon, double size, VoidCallback? onPressed, {Color? color}) => Semantics(
+      label: desktop ? label : null,
+      child: IconButton(
+        tooltip: desktop ? null : label,
+        iconSize: size * k,
+        icon: Icon(icon, color: color),
+        onPressed: onPressed,
+      ),
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        IconButton(
-          tooltip: 'Aléatoire',
-          iconSize: 20 * k,
-          icon: Icon(Icons.shuffle, color: st.shuffle ? c.green : c.muted),
-          onPressed: () => pc.setShuffle(!st.shuffle),
-        ),
-        IconButton(
-          tooltip: 'Précédent',
-          iconSize: 30 * k,
-          icon: const Icon(Icons.skip_previous),
-          onPressed: pc.previous,
-        ),
-        PlayPill(playing: st.playing, onTap: pc.togglePlay, size: 60 * k),
-        IconButton(
-          tooltip: 'Suivant',
-          iconSize: 30 * k,
-          icon: const Icon(Icons.skip_next),
-          onPressed: st.hasNext ? pc.next : null,
-        ),
-        IconButton(
-          tooltip: 'Répétition',
-          iconSize: 20 * k,
-          icon: Icon(
-            st.repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
-            color: st.repeat == RepeatMode.off ? c.muted : c.green,
-          ),
-          onPressed: pc.cycleRepeat,
+        button('Aléatoire', Icons.shuffle, 20, () => pc.setShuffle(!st.shuffle), color: st.shuffle ? c.green : c.muted),
+        button('Précédent', Icons.skip_previous, 30, pc.previous),
+        PlayPill(playing: st.playing, onTap: pc.togglePlay, size: 60 * k, tooltip: !desktop),
+        button('Suivant', Icons.skip_next, 30, st.hasNext ? pc.next : null),
+        button(
+          'Répétition',
+          st.repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
+          20,
+          pc.cycleRepeat,
+          color: st.repeat == RepeatMode.off ? c.muted : c.green,
         ),
       ],
     );
