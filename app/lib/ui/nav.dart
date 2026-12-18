@@ -58,16 +58,6 @@ void openNowPlaying(BuildContext context, {bool lyrics = false}) {
   });
 }
 
-/// Closes the full player that holds [context] (nothing to do from the
-/// desktop panel).
-void closeNowPlaying(BuildContext context) {
-  final route = _nowPlaying;
-  if (route != null && route.isActive && ModalRoute.of(context) == route) {
-    final navigator = route.navigator!;
-    route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
-  }
-}
-
 /// The cover of the mini player: opens the full player, or closes it when
 /// it is already open.
 void toggleNowPlaying(BuildContext context) {

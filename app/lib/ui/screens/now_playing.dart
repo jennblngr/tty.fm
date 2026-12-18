@@ -253,7 +253,8 @@ class _TrackBlock extends ConsumerWidget {
 }
 
 /// "// artist · album « name » · year", at the body size: the artist
-/// opens the artist's page, the album's name the album's. Plain text spans
+/// opens the artist's page, the album's name the album's. On the phone the
+/// page opens over the player, which "back" comes back to. Plain text spans
 /// (not widget spans, which would scale the text twice).
 class _TrackLinks extends StatefulWidget {
   const _TrackLinks(this.track);
@@ -264,13 +265,8 @@ class _TrackLinks extends StatefulWidget {
 }
 
 class _TrackLinksState extends State<_TrackLinks> {
-  late final _artist = TapGestureRecognizer()..onTap = () => _open((ctx) => openArtist(ctx, widget.track.artistId));
-  late final _album = TapGestureRecognizer()..onTap = () => _open((ctx) => openAlbum(ctx, widget.track.albumId));
-
-  void _open(void Function(BuildContext) open) {
-    closeNowPlaying(context);
-    open(context);
-  }
+  late final _artist = TapGestureRecognizer()..onTap = () => openArtist(context, widget.track.artistId);
+  late final _album = TapGestureRecognizer()..onTap = () => openAlbum(context, widget.track.albumId);
 
   @override
   void dispose() {
