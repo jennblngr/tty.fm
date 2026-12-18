@@ -118,8 +118,10 @@ class PlayerColumn extends StatelessWidget {
         const SizedBox(height: 16),
         if (showLyrics) ...[lyrics, const SizedBox(height: 20)],
         _TrackBlock(track, hero: !panel),
-        const SizedBox(height: 8),
+        // As much space above and under the progress bar as under the art.
+        const SizedBox(height: 16),
         const SeekRow(),
+        const SizedBox(height: 16),
         const _Transport(),
         const SizedBox(height: 4),
         const _QualityLine(),
