@@ -48,6 +48,7 @@ Ce que l'analyse audio et les recommandations ont apporté à l'app, et ce qui e
 | #23 | Lecteur : en-tête centré, `[agrandir]` fixe, lecture auto |  |
 | #24 | Bibliothèque et playlists : en-tête, filtres, tableau desktop |  |
 | #25 | Réglages : sections et mise en page du design |  |
+| #73 | macOS : mise à jour automatique des apps perso depuis les releases GitHub (équivalent d'Obtainium) | Pas prioritaire ; sans doute un dépôt séparé. Point de départ : `tools/update-mac.sh` et le `.zip` publié par `release.yml` |
 
 ## 3. Écarts entre les maquettes et l'app
 
