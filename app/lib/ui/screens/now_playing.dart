@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network.dart';
 import '../../core/settings.dart';
 import '../../data/models.dart';
-import '../../offline/downloads.dart';
 import '../../playback/audio_engine.dart';
 import '../../state/library.dart';
 import '../../state/playback.dart';
@@ -123,9 +122,7 @@ class PlayerColumn extends StatelessWidget {
         const SeekRow(),
         const SizedBox(height: 16),
         const _Transport(),
-        const SizedBox(height: 4),
-        const _QualityLine(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _ActionButtons(track),
         if (panel) ...[const SizedBox(height: 12), const _VolumeLine()],
         if (!showLyrics) ...[const SizedBox(height: 24), lyrics],
@@ -379,25 +376,6 @@ class _Transport extends ConsumerWidget {
         ),
       ],
     );
-  }
-}
-
-/// "// opus 192 kb/s · à distance" or "// fichier local".
-class _QualityLine extends ConsumerWidget {
-  const _QualityLine();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(currentTrackProvider);
-    final local = t != null && ref.watch(downloadsProvider.select((s) => s.tracks.containsKey(t.id)));
-    final q = ref.watch(streamQualityProvider);
-    final link = ref.watch(routeProvider.select((r) => r.link));
-    final where = switch (link) {
-      LinkType.local => 'réseau local',
-      LinkType.remoteWifi => 'à distance',
-      LinkType.cellular => 'réseau mobile',
-    };
-    return Center(child: Comment(local ? 'fichier téléchargé' : '${q.label.toLowerCase()} · $where'));
   }
 }
 
