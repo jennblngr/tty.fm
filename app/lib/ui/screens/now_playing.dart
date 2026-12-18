@@ -36,38 +36,59 @@ class NowPlayingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(currentTrackProvider);
-    if (track == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Comment('rien en lecture')),
-      );
-    }
     return Scaffold(
       body: SafeArea(
-        child: PlayerColumn(track, showLyrics: showLyrics, padding: const EdgeInsets.fromLTRB(16, 12, 16, 32)),
+        child: track == null
+            ? Column(
+                children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: const _Header()),
+                  const Expanded(child: Center(child: Comment('rien en lecture'))),
+                ],
+              )
+            : PlayerColumn(track, showLyrics: showLyrics, padding: const EdgeInsets.fromLTRB(16, 16, 16, 32)),
       ),
     );
   }
 }
 
-/// "$ play --now", the title of the player column.
+/// "$ play --now" (02, D1): mauve and bold, at the body size.
 class PlayerTitle extends StatelessWidget {
   const PlayerTitle({super.key});
 
   @override
+  Widget build(BuildContext context) => Text(
+    '\$ play --now',
+    style: TextStyle(color: Tty.of(context).mauve, fontWeight: FontWeight.w700),
+  );
+}
+
+/// The player's head, on the phone and in the desktop panel, laid out as
+/// the other pages' [TtyPrompt]: "$ play --now" on a row as tall as an
+/// icon button, [trailing] ([···]) on its right, then the
+/// "// depuis la playlist « x »" comment under it, at the body size. No
+/// "[fermer]": the phone's player closes with "back".
+class _Header extends StatelessWidget {
+  const _Header({this.trailing});
+  final Widget? trailing;
+
+  @override
   Widget build(BuildContext context) {
-    final c = Tty.of(context);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '\$ ',
-            style: TextStyle(color: c.green),
+    final wide = MediaQuery.sizeOf(context).width >= desktopWidth;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: wide ? 36 : 40),
+          child: Row(
+            children: [
+              const Expanded(child: PlayerTitle()),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            ],
           ),
-          const TextSpan(text: 'play --now'),
-        ],
-      ),
-      style: const TextStyle(fontSize: 15),
+        ),
+        SizedBox(height: wide ? 12 : 2),
+        const _ContextLine(),
+      ],
     );
   }
 }
@@ -75,8 +96,7 @@ class PlayerTitle extends StatelessWidget {
 /// The player of the phone (02), also the desktop "$ play --now" panel on
 /// the right of the shell (D1): header, art and track, progress,
 /// transport, quality, buttons, lyrics, analysis, sound and queue.
-/// [panel]: in the desktop panel, no "[fermer]" and the volume under the
-/// buttons.
+/// [panel]: in the desktop panel, with the volume under the buttons.
 class PlayerColumn extends StatelessWidget {
   const PlayerColumn(this.track, {super.key, this.showLyrics = false, this.panel = false, required this.padding});
   final Track track;
@@ -92,18 +112,7 @@ class PlayerColumn extends StatelessWidget {
     return ListView(
       padding: padding,
       children: [
-        Row(
-          // [···] sits on the line of "$ play --now" (02).
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            if (!panel) ...[TtyLink('fermer', onTap: () => closeNowPlaying(context)), const SizedBox(width: 12)],
-            const Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [PlayerTitle(), _ContextLine()]),
-            ),
-            PlayerMenuButton(track),
-          ],
-        ),
+        _Header(trailing: PlayerMenuButton(track)),
         const SizedBox(height: 16),
         if (showLyrics) ...[lyrics, const SizedBox(height: 20)],
         _TrackBlock(track, hero: !panel),
