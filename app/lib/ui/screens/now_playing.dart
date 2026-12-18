@@ -86,7 +86,7 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: wide ? 12 : 2),
+        SizedBox(height: promptCommentGap(context)),
         const _ContextLine(),
       ],
     );

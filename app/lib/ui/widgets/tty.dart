@@ -57,17 +57,22 @@ class TtyPrompt extends StatelessWidget {
             ],
           ),
         ),
-        // 12 px before the comment, as on the mockups: from the title text on
-        // mobile (the 40 px row already leaves ~10 px under its 19.5 px
-        // line), from the row on desktop.
+        // The same space from the title text to the comment on mobile and
+        // desktop, ~14 px: the rest of the row under the centred title
+        // (~12 px in 40, ~10 px in 36), then 2 or 4 px.
         if (comment != null || commentSpans != null) ...[
-          SizedBox(height: wide ? 12 : 2),
+          SizedBox(height: promptCommentGap(context)),
           commentSpans != null ? Comment.rich(commentSpans!) : Comment(comment!),
         ],
       ],
     );
   }
 }
+
+/// Space between a header row ([TtyPrompt], the player's head) and its
+/// "// comment": 2 px under the 40 px row on mobile, 4 px under the 36 px
+/// row on desktop, so that the text sits ~14 px under the title on both.
+double promptCommentGap(BuildContext context) => MediaQuery.sizeOf(context).width >= desktopWidth ? 4 : 2;
 
 /// Muted "// text". [Comment.rich]: on one line, spans with their own
 /// colours (the home's message of the day).
