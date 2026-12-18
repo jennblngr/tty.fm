@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
+
 import 'package:material_ui/material_ui.dart' hide RepeatMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -219,19 +221,7 @@ class _TrackBlock extends ConsumerWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        InkWell(
-                          onTap: () {
-                            closeNowPlaying(context);
-                            openArtist(context, track.artistId);
-                          },
-                          child: Comment(
-                            [
-                              track.artist.toLowerCase(),
-                              'album « ${track.album.toLowerCase()} »',
-                              if (track.year != null) '${track.year}',
-                            ].join(' · '),
-                          ),
-                        ),
+                        _TrackLinks(track),
                         const SizedBox(height: 4),
                         Wrap(
                           spacing: 8,
@@ -241,13 +231,6 @@ class _TrackBlock extends ConsumerWidget {
                               GenreChip(name, i == 0 ? c.mauve : c.pink),
                             if (track.bpm != null)
                               Text('${track.bpm!.round()} bpm', style: TextStyle(color: c.peach, fontSize: 12)),
-                            InkWell(
-                              onTap: () {
-                                closeNowPlaying(context);
-                                openAlbum(context, track.albumId);
-                              },
-                              child: Text('[album]', style: TextStyle(color: c.muted, fontSize: 12)),
-                            ),
                           ],
                         ),
                       ],
@@ -265,6 +248,51 @@ class _TrackBlock extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// "// artist · album « name » · year", at the body size: the artist
+/// opens the artist's page, the album's name the album's. Plain text spans
+/// (not widget spans, which would scale the text twice).
+class _TrackLinks extends StatefulWidget {
+  const _TrackLinks(this.track);
+  final Track track;
+
+  @override
+  State<_TrackLinks> createState() => _TrackLinksState();
+}
+
+class _TrackLinksState extends State<_TrackLinks> {
+  late final _artist = TapGestureRecognizer()..onTap = () => _open((ctx) => openArtist(ctx, widget.track.artistId));
+  late final _album = TapGestureRecognizer()..onTap = () => _open((ctx) => openAlbum(ctx, widget.track.albumId));
+
+  void _open(void Function(BuildContext) open) {
+    closeNowPlaying(context);
+    open(context);
+  }
+
+  @override
+  void dispose() {
+    _artist.dispose();
+    _album.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.track;
+    return Text.rich(
+      TextSpan(
+        children: [
+          const TextSpan(text: '// '),
+          TextSpan(text: t.artist.toLowerCase(), recognizer: _artist, mouseCursor: SystemMouseCursors.click),
+          const TextSpan(text: ' · album « '),
+          TextSpan(text: t.album.toLowerCase(), recognizer: _album, mouseCursor: SystemMouseCursors.click),
+          TextSpan(text: ' »${t.year != null ? ' · ${t.year}' : ''}'),
+        ],
+      ),
+      style: TextStyle(color: Tty.of(context).muted),
     );
   }
 }
