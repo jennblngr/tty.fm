@@ -53,12 +53,9 @@ class PlayerMenuShortcuts extends StatelessWidget {
   );
 }
 
-/// Closes the player, then opens a library page from where it was.
-void _leave(BuildContext screen, void Function(BuildContext) open) {
-  final nav = Navigator.of(screen);
-  closeNowPlaying(screen);
-  open(nav.context);
-}
+/// Opens a library page from the player. Phone: over the player, which
+/// "back" comes back to. Desktop: in the current tab, beside the panel.
+void _leave(BuildContext screen, void Function(BuildContext) open) => open(screen);
 
 class _PlayerMenuButtonState extends ConsumerState<PlayerMenuButton> {
   var _open = false;

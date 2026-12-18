@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../icons.dart';
+import '../shell.dart' show desktopWidth;
 import '../theme.dart';
 
 // Small building blocks of the terminal look: "$ command" headers,
@@ -22,7 +23,7 @@ class TtyPrompt extends StatelessWidget {
     final c = Tty.of(context);
     // 15 px on desktop, body size (13 px) on mobile, as on the mockups.
     final text = Theme.of(context).textTheme;
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= desktopWidth;
     final style = (wide ? text.titleMedium! : text.bodyMedium!).copyWith(fontWeight: FontWeight.w400);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,17 +57,29 @@ class TtyPrompt extends StatelessWidget {
             ],
           ),
         ),
-        // 12 px before the comment, as on the mockups: from the title text on
-        // mobile (the 40 px row already leaves ~10 px under its 19.5 px
-        // line), from the row on desktop.
+        // The same space from the title text to the comment on mobile and
+        // desktop, ~14 px: the rest of the row under the centred title
+        // (~12 px in 40, ~10 px in 36), then 2 or 4 px.
         if (comment != null || commentSpans != null) ...[
-          SizedBox(height: wide ? 12 : 2),
+          SizedBox(height: promptCommentGap(context)),
           commentSpans != null ? Comment.rich(commentSpans!) : Comment(comment!),
         ],
       ],
     );
   }
 }
+
+/// Size factor of the player's controls on desktop (transport, buttons):
+/// a Mac point is bigger than a phone's dp, so at the phone's sizes they
+/// look far bigger on the computer. 0.8 gives about the same size on screen
+/// (14" MacBook Pro in "more space", Pixel 10 Pro XL as set). The text has
+/// its own scale (desktopTextScale).
+double controlScale(BuildContext context) => MediaQuery.sizeOf(context).width >= desktopWidth ? 0.8 : 1;
+
+/// Space between a header row ([TtyPrompt], the player's head) and its
+/// "// comment": 2 px under the 40 px row on mobile, 4 px under the 36 px
+/// row on desktop, so that the text sits ~14 px under the title on both.
+double promptCommentGap(BuildContext context) => MediaQuery.sizeOf(context).width >= desktopWidth ? 4 : 2;
 
 /// Muted "// text". [Comment.rich]: on one line, spans with their own
 /// colours (the home's message of the day).
@@ -458,7 +471,7 @@ class TtyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= desktopWidth;
     final list = ListView.separated(
       padding: wide ? const EdgeInsets.fromLTRB(32, 24, 32, 32) : const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: children.length,
@@ -543,7 +556,7 @@ class SquareIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Tty.of(context);
-    final box = MediaQuery.sizeOf(context).width >= 900 ? 36.0 : 40.0;
+    final box = MediaQuery.sizeOf(context).width >= desktopWidth ? 36.0 : 40.0;
     final fg = onPressed == null ? c.empty : (color ?? c.text);
     return Tooltip(
       message: tooltip,

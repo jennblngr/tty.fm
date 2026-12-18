@@ -7,11 +7,13 @@ import '../data/models.dart';
 import '../state/library.dart';
 import '../state/notifications.dart';
 import '../state/playback.dart';
+import '../state/remote.dart';
 import '../state/search.dart';
 import 'dialogs.dart';
 import 'format.dart';
 import 'icons.dart';
 import 'nav.dart';
+import 'screens/devices.dart';
 import 'screens/favorites.dart';
 import 'screens/home.dart';
 import 'screens/library.dart';
@@ -25,7 +27,6 @@ import 'theme.dart';
 import 'widgets/async_view.dart';
 import 'widgets/cover.dart';
 import 'widgets/mini_player.dart';
-import 'widgets/radio.dart';
 import 'widgets/tty.dart';
 
 class _Tab {
@@ -45,10 +46,11 @@ const homeTab = 0;
 const searchTab = 1;
 const biblioTab = 2;
 
-/// Width from which the desktop layout (sidebar + player bar) is used, and
-/// from which the "play --now" panel is added on the right.
-const desktopWidth = 900.0;
-const asideWidth = 1280.0;
+/// Width from which the desktop layout is used: sidebar, current tab and
+/// the "$ play --now" panel on the right (D1), [panelWidth] wide. Below it
+/// the tab would be too narrow next to the panel.
+const desktopWidth = 1100.0;
+const panelWidth = 320.0;
 
 /// Lets descendants open a page in a given tab (the sidebar's playlists open
 /// in "biblio").
@@ -56,11 +58,16 @@ class ShellScope extends InheritedWidget {
   const ShellScope({
     super.key,
     required this.open,
+    required this.push,
     required this.select,
     required this.setBackHandler,
     required super.child,
   });
   final void Function(int tab, Widget page) open;
+
+  /// Opens [page] in the current tab (from the player panel, which is
+  /// outside the tabs' navigators).
+  final void Function(Widget page) push;
   final void Function(int tab) select;
 
   /// Lets the root page of [tab] handle "back" before the shell does (it
@@ -75,8 +82,9 @@ class ShellScope extends InheritedWidget {
 }
 
 /// Top-level layout. Desktop: navigation sidebar with the playlists, the
-/// current tab, an optional "play --now" panel, and the player bar at the
-/// bottom. Mobile: the current tab, the mini player and a text tab bar.
+/// current tab and the "play --now" panel on the right, which holds the
+/// player (no bar at the bottom). Mobile: the current tab, the mini player
+/// and a text tab bar.
 /// Each tab keeps its own navigator (and history).
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -129,6 +137,7 @@ class _AppShellState extends State<AppShell> {
     );
     return ShellScope(
       open: _open,
+      push: (page) => _keys[_index].currentState?.push(MaterialPageRoute(builder: (_) => page)),
       select: (i) => setState(() => _index = i),
       setBackHandler: (tab, handler) => handler == null ? _backHandlers.remove(tab) : _backHandlers[tab] = handler,
       child: PopScope(
@@ -136,9 +145,7 @@ class _AppShellState extends State<AppShell> {
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
           final nav = _keys[_index].currentState;
-          if (desktop && desktopNowPlaying.value) {
-            desktopNowPlaying.value = false;
-          } else if (nav != null && nav.canPop()) {
+          if (nav != null && nav.canPop()) {
             nav.pop();
           } else if (_backHandlers[_index]?.call() ?? false) {
             // The tab's root page used it (a search cleared).
@@ -148,35 +155,16 @@ class _AppShellState extends State<AppShell> {
         },
         child: Scaffold(
           body: desktop
-              ? Column(
+              ? Row(
                   children: [
-                    Expanded(
-                      // The full player slides up from behind the bar.
-                      child: ClipRect(
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 240,
-                                    child: _Sidebar(index: _index, onSelect: _select, onOpen: _open),
-                                  ),
-                                  VerticalDivider(width: 1, color: c.border),
-                                  Expanded(child: body),
-                                  if (width >= asideWidth) ...[
-                                    VerticalDivider(width: 1, color: c.border),
-                                    const SizedBox(width: 300, child: _NowAside()),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            const Positioned.fill(child: _NowPlayingLayer()),
-                          ],
-                        ),
-                      ),
+                    SizedBox(
+                      width: 240,
+                      child: _Sidebar(index: _index, onSelect: _select, onOpen: _open),
                     ),
-                    const PlayerBar(),
+                    VerticalDivider(width: 1, color: c.border),
+                    Expanded(child: body),
+                    VerticalDivider(width: 1, color: c.border),
+                    const SizedBox(width: panelWidth, child: _PlayerPanel()),
                   ],
                 )
               : SafeArea(
@@ -191,63 +179,6 @@ class _AppShellState extends State<AppShell> {
           bottomNavigationBar: desktop ? null : _TabBar(index: _index, onSelect: _select),
         ),
       ),
-    );
-  }
-}
-
-/// The desktop full player: slides up over the sidebar and the tab, from
-/// behind the player bar, while [desktopNowPlaying] is on (shown at once
-/// with reduced motion). The content under it keeps its state.
-class _NowPlayingLayer extends StatefulWidget {
-  const _NowPlayingLayer();
-
-  @override
-  State<_NowPlayingLayer> createState() => _NowPlayingLayerState();
-}
-
-class _NowPlayingLayerState extends State<_NowPlayingLayer> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 280),
-    reverseDuration: const Duration(milliseconds: 220),
-    value: desktopNowPlaying.value ? 1 : 0,
-  );
-  late final _slide = Tween(
-    begin: const Offset(0, 1),
-    end: Offset.zero,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic));
-
-  @override
-  void initState() {
-    super.initState();
-    desktopNowPlaying.addListener(_changed);
-    _controller.addStatusListener((_) => setState(() {}));
-  }
-
-  void _changed() {
-    if (MediaQuery.of(context).disableAnimations) {
-      _controller.value = desktopNowPlaying.value ? 1 : 0;
-    } else if (desktopNowPlaying.value) {
-      _controller.forward();
-    } else {
-      _controller.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    desktopNowPlaying.removeListener(_changed);
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_controller.isDismissed) return const SizedBox.shrink();
-    return SlideTransition(
-      position: _slide,
-      // Its cover would share the hero tag of the bar's, in the same route.
-      child: const HeroMode(enabled: false, child: NowPlayingScreen(embedded: true)),
     );
   }
 }
@@ -474,102 +405,31 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
-/// Right-hand "$ play --now" panel on large screens: what plays and what
-/// comes next.
-class _NowAside extends ConsumerWidget {
-  const _NowAside();
+/// Right-hand "$ play --now" panel of the desktop (D1): the phone's
+/// player column, or what plays on another device.
+class _PlayerPanel extends ConsumerWidget {
+  const _PlayerPanel();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = Tty.of(context);
-    final st = ref.watch(playbackStateProvider);
-    final t = st.current;
-    final fav = ref.watch(favoritesProvider.select((f) => t != null && (f.value?['tracks']?.contains(t.id) ?? false)));
-    return Container(
+    final track = ref.watch(currentTrackProvider);
+    const padding = EdgeInsets.fromLTRB(20, 24, 20, 20);
+    if (track != null) {
+      return ColoredBox(
+        color: c.mantle,
+        child: PlayerColumn(track, panel: true, padding: padding),
+      );
+    }
+    final elsewhere = ref.watch(remoteDevicesProvider.select((r) => r.activeElsewhere));
+    return ColoredBox(
       color: c.mantle,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       child: ListView(
+        padding: padding,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '\$ play --now',
-                  style: TextStyle(color: c.mauve, fontWeight: FontWeight.w700),
-                ),
-              ),
-              if (t != null) TtyLink('agrandir', onTap: () => openNowPlaying(context)),
-            ],
-          ),
+          const PlayerTitle(),
           const SizedBox(height: 16),
-          if (t == null)
-            const Comment('rien en lecture')
-          else ...[
-            LayoutBuilder(builder: (context, box) => TrackArt(t, size: box.maxWidth)),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t.title,
-                        style: TextStyle(color: trackColor(context, t), fontSize: 16, fontWeight: FontWeight.w700),
-                      ),
-                      Comment('${t.artist} · ${t.album}'),
-                    ],
-                  ),
-                ),
-                InkWell(
-                  onTap: () => guard(context, () => ref.read(favoritesProvider.notifier).toggle('tracks', t.id)),
-                  child: HeartIcon(fav, size: 20),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TrackFacts(t),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.only(top: 10),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: c.border)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('≡ à suivre', style: TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  for (var i = st.index + 1; i < st.queue.length && i <= st.index + 5; i++)
-                    InkWell(
-                      onTap: () => ref.read(playbackControllerProvider).jumpTo(i),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${(i - st.index + 1).toString().padLeft(2, '0')} ',
-                                style: TextStyle(color: c.muted),
-                              ),
-                              TextSpan(text: st.queue[i].track.title),
-                              TextSpan(
-                                text: ' · ${st.queue[i].track.artist}',
-                                style: TextStyle(color: c.muted),
-                              ),
-                            ],
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  if (st.index >= st.queue.length - 1) const QueueTail(orEnd: true),
-                ],
-              ),
-            ),
-          ],
+          elsewhere == null ? const Comment('rien en lecture') : RemoteMiniBar(elsewhere),
         ],
       ),
     );
