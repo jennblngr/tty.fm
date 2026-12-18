@@ -25,144 +25,118 @@ import '../widgets/radio.dart';
 import '../widgets/tty.dart';
 import 'devices.dart';
 
-/// "$ lecteur": art, track, lyrics, file facts, queue and sound settings.
-/// Desktop: two columns plus the queue on the right, above the player bar.
-/// Phone: one scrolling column with the transport under the art.
+/// The phone's full player (02): the [PlayerColumn] on a page of its own.
+/// On desktop the player is the shell's right-hand panel instead.
 class NowPlayingScreen extends ConsumerWidget {
-  const NowPlayingScreen({super.key, this.showLyrics = false, this.embedded = false});
+  const NowPlayingScreen({super.key, this.showLyrics = false});
 
-  /// Opened from a "[paroles]" link: lyrics come first on phones.
+  /// Opened from a "[paroles]" link: lyrics come first.
   final bool showLyrics;
-
-  /// Shown by the desktop shell above its own player bar, so without one.
-  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(currentTrackProvider);
-    final wide = MediaQuery.sizeOf(context).width >= desktopWidth;
-    final c = Tty.of(context);
     if (track == null) {
       return Scaffold(
-        appBar: AppBar(
-          actions: [
-            if (embedded) TtyLink('réduire', onTap: () => closeNowPlaying(context)),
-            const SizedBox(width: 16),
-          ],
-        ),
+        appBar: AppBar(),
         body: const Center(child: Comment('rien en lecture')),
       );
     }
-    final header = Row(
-      // [···] sits on the line of "$ lecteur" (02, D2).
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        if (!wide) TtyLink('fermer', onTap: () => closeNowPlaying(context)),
-        if (!wide) const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '\$ ',
-                      style: TextStyle(color: c.green),
-                    ),
-                    TextSpan(text: wide ? 'lecteur' : 'play --now'),
-                  ],
-                ),
-                style: const TextStyle(fontSize: 15),
-              ),
-              const _ContextLine(),
-            ],
-          ),
-        ),
-        PlayerMenuButton(track),
-        if (wide) ...[const SizedBox(width: 16), TtyLink('réduire', onTap: () => closeNowPlaying(context))],
-      ],
-    );
-
-    if (wide) {
-      return PlayerMenuShortcuts(
-        track: track,
-        child: Scaffold(
-          body: Column(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
-                        children: [
-                          header,
-                          const SizedBox(height: 24),
-                          TtyGrid(
-                            minWidth: 340,
-                            spacing: 32,
-                            children: [
-                              _TrackBlock(track, wide: true),
-                              Column(
-                                children: [
-                                  _LyricsPanel(track, height: 340),
-                                  const SizedBox(height: 24),
-                                  _FileFacts(track),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    VerticalDivider(width: 1, color: c.border),
-                    Container(
-                      width: 320,
-                      color: c.mantle,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                        children: const [_QueueSection(compact: false), SizedBox(height: 24), _SoundSection()],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (!embedded) const PlayerBar(),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final lyrics = _LyricsPanel(track, height: 260);
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        child: PlayerColumn(track, showLyrics: showLyrics, padding: const EdgeInsets.fromLTRB(16, 12, 16, 32)),
+      ),
+    );
+  }
+}
+
+/// "$ play --now", the title of the player column.
+class PlayerTitle extends StatelessWidget {
+  const PlayerTitle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Tty.of(context);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '\$ ',
+            style: TextStyle(color: c.green),
+          ),
+          const TextSpan(text: 'play --now'),
+        ],
+      ),
+      style: const TextStyle(fontSize: 15),
+    );
+  }
+}
+
+/// The player of the phone (02), also the desktop "$ play --now" panel on
+/// the right of the shell (D1): header, art and track, progress,
+/// transport, quality, buttons, lyrics, analysis, sound and queue.
+/// [panel]: in the desktop panel, no "[fermer]" and the volume under the
+/// buttons.
+class PlayerColumn extends StatelessWidget {
+  const PlayerColumn(this.track, {super.key, this.showLyrics = false, this.panel = false, required this.padding});
+  final Track track;
+
+  /// Lyrics first, before the art.
+  final bool showLyrics;
+  final bool panel;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final lyrics = _LyricsPanel(track, height: 260);
+    return ListView(
+      padding: padding,
+      children: [
+        Row(
+          // [···] sits on the line of "$ play --now" (02).
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
-            header,
-            const SizedBox(height: 16),
-            if (showLyrics) ...[lyrics, const SizedBox(height: 20)],
-            _TrackBlock(track, wide: false),
-            const SizedBox(height: 8),
-            const SeekRow(),
-            const _Transport(),
-            const SizedBox(height: 4),
-            const _QualityLine(),
-            const SizedBox(height: 12),
-            _ActionButtons(track),
-            if (!showLyrics) ...[const SizedBox(height: 24), lyrics],
-            const SizedBox(height: 24),
-            _FileFacts(track),
-            const SizedBox(height: 24),
-            const _SoundSection(),
-            const SizedBox(height: 24),
-            const _QueueSection(compact: true),
+            if (!panel) ...[TtyLink('fermer', onTap: () => closeNowPlaying(context)), const SizedBox(width: 12)],
+            const Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [PlayerTitle(), _ContextLine()]),
+            ),
+            PlayerMenuButton(track),
           ],
         ),
-      ),
+        const SizedBox(height: 16),
+        if (showLyrics) ...[lyrics, const SizedBox(height: 20)],
+        _TrackBlock(track, hero: !panel),
+        const SizedBox(height: 8),
+        const SeekRow(),
+        const _Transport(),
+        const SizedBox(height: 4),
+        const _QualityLine(),
+        const SizedBox(height: 12),
+        _ActionButtons(track),
+        if (panel) ...[const SizedBox(height: 12), const _VolumeLine()],
+        if (!showLyrics) ...[const SizedBox(height: 24), lyrics],
+        const SizedBox(height: 24),
+        _FileFacts(track),
+        const SizedBox(height: 24),
+        const _SoundSection(),
+        const SizedBox(height: 24),
+        const _QueueSection(compact: true),
+      ],
+    );
+  }
+}
+
+/// "vol [██████░░]" of the desktop panel (phones have their own buttons).
+class _VolumeLine extends ConsumerWidget {
+  const _VolumeLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final volume = ref.watch(playbackStateProvider.select((s) => s.volume));
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: VolumeMeter(value: volume, onChanged: ref.read(playbackControllerProvider).setVolume),
     );
   }
 }
@@ -194,9 +168,11 @@ class _ContextLine extends ConsumerWidget {
 /// Art, title, "// artist · album · year", genre chips (from the audio
 /// analysis, else the tag), bpm and like.
 class _TrackBlock extends ConsumerWidget {
-  const _TrackBlock(this.track, {required this.wide});
+  const _TrackBlock(this.track, {required this.hero});
   final Track track;
-  final bool wide;
+
+  /// The cover flies from the mini player's (phone).
+  final bool hero;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -206,14 +182,16 @@ class _TrackBlock extends ConsumerWidget {
     final genres = a != null && a.error == null ? a.genres : const <(String, double)>[];
     return LayoutBuilder(
       builder: (context, box) {
-        final size = box.maxWidth.clamp(120.0, wide ? 420.0 : 520.0);
+        final size = box.maxWidth.clamp(120.0, 520.0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Hero(
-              tag: 'now-cover',
-              child: TrackArt(track, size: size, big: wide),
-            ),
+            hero
+                ? Hero(
+                    tag: 'now-cover',
+                    child: TrackArt(track, size: size),
+                  )
+                : TrackArt(track, size: size),
             const SizedBox(height: 16),
             SizedBox(
               width: size,
@@ -275,7 +253,6 @@ class _TrackBlock extends ConsumerWidget {
                 ],
               ),
             ),
-            if (wide) ...[const SizedBox(height: 12), SizedBox(width: size, child: _ActionButtons(track))],
           ],
         );
       },

@@ -53,11 +53,14 @@ class PlayerMenuShortcuts extends StatelessWidget {
   );
 }
 
-/// Closes the player, then opens a library page from where it was.
+/// Closes the player, then opens a library page from where it was. On
+/// desktop the player is the shell's panel, which stays: the page opens
+/// from there, in the current tab.
 void _leave(BuildContext screen, void Function(BuildContext) open) {
   final nav = Navigator.of(screen);
+  final shell = ShellScope.of(screen) != null;
   closeNowPlaying(screen);
-  open(nav.context);
+  open(shell && screen.mounted ? screen : nav.context);
 }
 
 class _PlayerMenuButtonState extends ConsumerState<PlayerMenuButton> {

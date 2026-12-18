@@ -70,6 +70,7 @@ void main() {
           theme: ttyTheme(Tty.mocha),
           home: ShellScope(
             open: (_, _) {},
+            push: (_) {},
             select: (_) {},
             setBackHandler: (tab, handler) {
               expect(tab, searchTab);
