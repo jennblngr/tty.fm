@@ -69,6 +69,13 @@ class TtyPrompt extends StatelessWidget {
   }
 }
 
+/// Size factor of the player's controls on desktop (transport, buttons):
+/// a Mac point is bigger than a phone's dp, so at the phone's sizes they
+/// look far bigger on the computer. 0.8 gives about the same size on screen
+/// (14" MacBook Pro in "more space", Pixel 10 Pro XL as set). The text has
+/// its own scale (desktopTextScale).
+double controlScale(BuildContext context) => MediaQuery.sizeOf(context).width >= desktopWidth ? 0.8 : 1;
+
 /// Space between a header row ([TtyPrompt], the player's head) and its
 /// "// comment": 2 px under the 40 px row on mobile, 4 px under the 36 px
 /// row on desktop, so that the text sits ~14 px under the title on both.

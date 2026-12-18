@@ -306,6 +306,12 @@ class _ActionButtons extends ConsumerWidget {
     final phone = Platform.isAndroid || Platform.isIOS;
     // onTap gets the button's own context: the desktop playlist menu opens
     // next to it.
+    // 10 px above and under the text on the phone. On desktop the whole
+    // button is at [controlScale] (the text keeps its own scale), so that
+    // it is as tall on screen as on the phone.
+    final k = controlScale(context);
+    final line = MediaQuery.textScalerOf(context).scale(13) * 1.5;
+    final verticalPad = k == 1 ? 10.0 : ((line + 20) * k - line) / 2;
     Widget button(String label, Color color, void Function(BuildContext) onTap) => Expanded(
       child: Material(
         color: c.surface,
@@ -315,7 +321,7 @@ class _ActionButtons extends ConsumerWidget {
             borderRadius: BorderRadius.circular(6),
             onTap: () => onTap(button),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: EdgeInsets.symmetric(vertical: verticalPad),
               child: Text(
                 label,
                 textAlign: TextAlign.center,
@@ -336,7 +342,8 @@ class _ActionButtons extends ConsumerWidget {
   }
 }
 
-/// Phone transport: shuffle, previous, play, next, repeat.
+/// Transport: shuffle, previous, play, next, repeat. On desktop at the
+/// [controlScale] of the phone's sizes.
 class _Transport extends ConsumerWidget {
   const _Transport();
 
@@ -345,24 +352,32 @@ class _Transport extends ConsumerWidget {
     final c = Tty.of(context);
     final st = ref.watch(playbackStateProvider);
     final pc = ref.read(playbackControllerProvider);
+    final k = controlScale(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         IconButton(
           tooltip: 'Aléatoire',
+          iconSize: 20 * k,
           icon: Icon(Icons.shuffle, color: st.shuffle ? c.green : c.muted),
           onPressed: () => pc.setShuffle(!st.shuffle),
         ),
-        IconButton(tooltip: 'Précédent', iconSize: 30, icon: const Icon(Icons.skip_previous), onPressed: pc.previous),
-        PlayPill(playing: st.playing, onTap: pc.togglePlay, size: 60),
+        IconButton(
+          tooltip: 'Précédent',
+          iconSize: 30 * k,
+          icon: const Icon(Icons.skip_previous),
+          onPressed: pc.previous,
+        ),
+        PlayPill(playing: st.playing, onTap: pc.togglePlay, size: 60 * k),
         IconButton(
           tooltip: 'Suivant',
-          iconSize: 30,
+          iconSize: 30 * k,
           icon: const Icon(Icons.skip_next),
           onPressed: st.hasNext ? pc.next : null,
         ),
         IconButton(
           tooltip: 'Répétition',
+          iconSize: 20 * k,
           icon: Icon(
             st.repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
             color: st.repeat == RepeatMode.off ? c.muted : c.green,
