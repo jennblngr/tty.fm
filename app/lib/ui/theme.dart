@@ -363,8 +363,11 @@ class Tty extends ThemeExtension<Tty> {
 }
 
 ThemeData ttyTheme(Tty c) {
-  // JetBrains Mono, bundled with the app (see pubspec.yaml).
-  const family = 'JetBrains Mono';
+  // JetBrains Mono, bundled with the app (see pubspec.yaml). Bold is 700
+  // on computers, the extra bold (800) on phones, where the plain bold
+  // hardly differs from the regular.
+  final phone = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+  final family = phone ? 'JetBrains Mono Phone' : 'JetBrains Mono';
   final base = ThemeData(
     brightness: c.dark ? Brightness.dark : Brightness.light,
     useMaterial3: true,
