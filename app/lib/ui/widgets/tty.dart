@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../icons.dart';
+import '../shell.dart' show desktopWidth;
 import '../theme.dart';
 
 // Small building blocks of the terminal look: "$ command" headers,
@@ -22,7 +23,7 @@ class TtyPrompt extends StatelessWidget {
     final c = Tty.of(context);
     // 15 px on desktop, body size (13 px) on mobile, as on the mockups.
     final text = Theme.of(context).textTheme;
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= desktopWidth;
     final style = (wide ? text.titleMedium! : text.bodyMedium!).copyWith(fontWeight: FontWeight.w400);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,7 +459,7 @@ class TtyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= desktopWidth;
     final list = ListView.separated(
       padding: wide ? const EdgeInsets.fromLTRB(32, 24, 32, 32) : const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: children.length,
@@ -543,7 +544,7 @@ class SquareIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Tty.of(context);
-    final box = MediaQuery.sizeOf(context).width >= 900 ? 36.0 : 40.0;
+    final box = MediaQuery.sizeOf(context).width >= desktopWidth ? 36.0 : 40.0;
     final fg = onPressed == null ? c.empty : (color ?? c.text);
     return Tooltip(
       message: tooltip,
